@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><title>Assessment Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f7f6f3;--panel:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#dcdad4;--sl:.45;--cl:.92;--sacink:#fff;--cpink:#1d1d1f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--panel:#1e1e21;--ink:#ececee;--mut:#9a9aa2;--line:#3a3a40;--sl:.72;--cl:.3;--sacink:#111;--cpink:#ececee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141416;--panel:#1e1e21;--ink:#ececee;--mut:#9a9aa2;--line:#3a3a40;--sl:.72;--cl:.3;--sacink:#111;--cpink:#ececee;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:12px 16px}
+h1{font-size:20px;margin:0 0 8px}h3{margin:18px 0 6px;font-size:15px}small{color:var(--mut);font-weight:400;margin-left:6px}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.tab.on{background:var(--ink);color:var(--bg)}
+.ch{border-radius:99px;display:inline-flex;gap:6px;align-items:center}.ch i{width:12px;height:12px;border-radius:50%;background:oklch(.6 .15 var(--h))}.ch.off{opacity:.45;text-decoration:line-through}
+.row{display:flex;gap:8px;border-top:1px solid var(--line);padding:3px 0}.row.em{opacity:.55}.row.cur{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.wl{width:70px;flex:none;font-size:12px;color:var(--mut)}.wl small{display:block;margin:0}.wk{flex:1;min-width:0}
+.it{display:block;width:100%;text-align:left;border-radius:6px;padding:3px 7px;margin:2px 0;font-size:12px;line-height:1.3}
+.it.sac{background:oklch(var(--sl) .15 var(--h));color:var(--sacink);border:3px solid oklch(calc(var(--sl) - .22) .15 var(--h));font-weight:600}
+.it.cp{background:oklch(var(--cl) .06 var(--h));color:var(--cpink);border:1.5px dashed oklch(.55 .1 var(--h))}
+.bd{border:1px solid currentColor;border-radius:3px;font-size:9px;padding:0 3px;margin-right:4px;letter-spacing:.05em}
+.mt{font-weight:400;font-size:11px;opacity:.85}.dn{opacity:.6}.dn .tt{text-decoration:line-through}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mg>div{background:var(--panel);border:1px solid var(--line);min-height:84px;padding:3px;min-width:0;font-size:11px}
+.mg .h{min-height:0;text-align:center;color:var(--mut)}.mg .td{outline:2px solid var(--ink)}.mg .o{opacity:.4}
+.lr{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:4px 0}.lr .wk{flex:1}.lr .d{width:92px;font-size:12px;color:var(--mut)}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 10px;z-index:9}
+#md.on{display:flex}#mb{background:var(--panel);border-radius:12px;padding:16px;width:min(760px,100%)}
+#mb h2{margin:0 0 8px;font-size:17px}#mb label{display:block;margin:6px 0}#mb td input,#mb td select{width:100%;padding:4px}.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+.warn{color:#b3261e}textarea{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;padding:6px}.emp{text-align:center;padding:40px 10px;color:var(--mut)}.pt{display:none}
+@media print{:root,:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--ink:#000;--mut:#444;--line:#999;--sl:.45;--cl:.92;--sacink:#fff;--cpink:#000;color-scheme:light}
+header .bar,#md{display:none!important}.pt{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.row,.it{break-inside:avoid}section{break-inside:avoid-page}@page{size:landscape;margin:10mm}}
+.cel{position:fixed;left:var(--x);bottom:18%;font-size:var(--s);pointer-events:none;z-index:20;animation:up 1.7s ease-out forwards}
+@keyframes up{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translateY(-45vh) scale(1.1) rotate(var(--r))}}
+@keyframes fd{0%,70%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cel{animation:fd 1.4s forwards;bottom:40%}}
+</style></head><body>
+<header><h1>Assessment Planner</h1>
+<div class="bar"><button class="pri" data-act="upload">Upload outline</button><button data-act="paste">Paste text</button><button data-act="subs">Subjects &amp; colours</button><button data-act="keys">AI key</button><button data-act="terms">Term dates</button><button data-act="theme">Light/Dark</button><button data-act="print">Print</button><button data-act="share">Share</button><button data-act="save">Save</button><button data-act="load">Load</button><button data-act="fun" id="funb">Celebrations: on</button></div>
+<div class="bar" id="tabs"></div><div class="bar" id="chips"></div></header>
+<main id="app"></main><div class="pt" style="padding:0 16px">Printed from Assessment Planner</div>
+<div id="md"><div id="mb"></div></div><input type="file" id="fi" accept=".pdf,.txt" multiple hidden><input type="file" id="lf" accept=".json" hidden>
+<script>
+const $=s=>document.querySelector(s),NK=['unit','aos','term','week','day'],DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],PRESETS={2026:['2026-01-26','2026-04-20','2026-07-13','2026-10-05'],2027:['2027-01-25','2027-04-12','2027-07-12','2027-10-04'],2028:['2028-01-24','2028-04-17','2028-07-17','2028-10-09']},GR=['A+','A','B+','B','C+','C','D+','D','E+','E','UG'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={subs:[],items:[],terms:['2027-01-25','2027-04-12','2027-07-12','2027-10-04'],theme:null,view:'term',group:'chrono',hide:[],mo:null,fun:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ap')||'{}'))}catch(e){}
+if(S.terms[1]=='2027-04-19')S.terms[1]='2027-04-12';
+S.items.forEach(i=>{if(i.type=='CP'&&i.result=='S'){i.met=true;i.result=''}});
+const save=()=>{try{localStorage.setItem('ap',JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const sub=id=>S.subs.find(s=>s.id==id)||{name:'?',hue:0};
+const wk=(t,w)=>{const d=new Date(S.terms[t-1]+'T00:00');d.setDate(d.getDate()+(w-1)*7);return d};
+const fd=d=>d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+const idate=i=>{const d=wk(i.term,i.week);if(i.day)d.setDate(d.getDate()+i.day-1);return d};
+const key=i=>(i.term||9)*100+(i.week||99),lab=i=>i.unit?i.unit+(i.aos?'.'+i.aos:''):'';
+const vis=()=>S.items.filter(i=>!S.hide.includes(i.sub)).sort((a,b)=>key(a)-key(b));
+const nextHue=()=>{if(!S.subs.length)return Math.floor(Math.random()*360);let b=0,bd=-1;for(let h=0;h<360;h+=3){const m=Math.min(...S.subs.map(s=>{const d=Math.abs(h-s.hue)%360;return Math.min(d,360-d)}));if(m>bd){bd=m;b=h}}return b};
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme}
+function chip(i,mo){const s=sub(i.sub);return `<button class="it ${i.type=='SAC'?'sac':'cp'}${i.done?' dn':''}" style="--h:${s.hue}" data-act="edit" data-id="${i.id}">${i.type=='SAC'?'<span class="bd">SAC</span>':''}<span class="tt">${esc(i.title)}</span><div class="mt">${esc(s.name)}${lab(i)?' · '+lab(i):''}${mo&&i.week?' · T'+i.term+' W'+i.week:''}${i.day?' · '+DAYS[i.day-1]:''}${i.done?' · ✓'+((i.type=='SAC'&&i.result)?' '+esc(i.result):(i.met?' Met outcome':'')):''}</div></button>`}
+function resSel(i){return i.type=='SAC'?`<select data-res="${i.id}"><option value="">Grade</option>${GR.map(g=>`<option${i.result==g?' selected':''}>${g}</option>`).join('')}</select>`:`<label style="white-space:nowrap"><input type="checkbox" data-act="met" data-id="${i.id}"${i.met?' checked':''}> Met outcome</label>`}
+function termView(v){let h='';const un=v.filter(i=>!i.term||!i.week);
+if(un.length)h+=`<section><h3>Date TBC</h3>${un.map(i=>chip(i)).join('')}</section>`;
+const now=new Date();
+for(let t=1;t<=4;t++){const mx=Math.max(10,...v.filter(i=>i.term==t).map(i=>i.week||0)),b=wk(t,mx);b.setDate(b.getDate()+4);
+h+=`<section><h3>Term ${t}<small>${fd(wk(t,1))} – ${fd(b)}</small></h3>`;
+for(let w=1;w<=mx;w++){const L=v.filter(i=>i.term==t&&i.week==w),d=wk(t,w),e=new Date(d);e.setDate(e.getDate()+7);
+h+=`<div class="row${now>=d&&now<e?' cur':''}${L.length?'':' em'}"><div class="wl">Wk ${w}<small>${fd(d)}</small></div><div class="wk">${L.map(i=>chip(i)).join('')}</div></div>`}
+h+='</section>'}return h}
+function monthView(v){const n=new Date(),f=v.find(i=>i.term&&i.week);
+if(!S.mo){const d=f?wk(f.term,f.week):n;S.mo={y:d.getFullYear(),m:d.getMonth()}}
+const {y,m}=S.mo,first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+dim)/7)*7,map={};
+v.filter(i=>i.term&&i.week).forEach(i=>{(map[idate(i).toDateString()]??=[]).push(i)});
+let h=`<div class="bar"><button data-act="mo" data-d="-1">‹</button><b>${first.toLocaleDateString('en-AU',{month:'long',year:'numeric'})}</b><button data-act="mo" data-d="1">›</button></div><p class="mt" style="color:var(--mut)">Documents give weeks, not days, so a task sits on the Monday of its week until you set its day (tap it, then choose Day).</p><div class="mg">`+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+for(let c=0;c<cells;c++){const d=new Date(y,m,1-off+c);h+=`<div class="${d.getMonth()!=m?'o ':''}${d.toDateString()==n.toDateString()?'td':''}">${d.getDate()}${(map[d.toDateString()]||[]).map(i=>chip(i,1)).join('')}</div>`}
+return h+'</div>'}
+function listView(v){const row=i=>{const d=i.term&&i.week?`T${i.term} W${i.week} · ${i.day?DAYS[i.day-1]+' ':''}${fd(idate(i))}`:'Date TBC';return `<div class="lr"><input type="checkbox" data-act="tick" data-id="${i.id}"${i.done?' checked':''} title="Completed"><div class="d">${d}</div><div class="wk">${chip(i)}</div>${i.done?resSel(i):''}</div>`};
+if(S.group!='subj')return `<div class="bar"><select data-grp>${[['chrono','Chronological'],['subj','By subject']].map(o=>`<option value="${o[0]}"${S.group==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`+v.map(row).join('');
+return `<div class="bar"><select data-grp><option value="chrono">Chronological</option><option value="subj" selected>By subject</option></select></div>`+S.subs.filter(s=>!S.hide.includes(s.id)).map(s=>`<h3><span class="ch" style="--h:${s.hue};border:0;padding:0"><i></i>${esc(s.name)}</span></h3>`+v.filter(i=>i.sub==s.id).map(row).join('')).join('')}
+function render(){applyTheme();$('#funb').textContent='Celebrations: '+(S.fun?'on':'off');
+$('#tabs').innerHTML=[['term','Term / week'],['month','Month'],['list','List & subjects']].map(t=>`<button class="tab${S.view==t[0]?' on':''}" data-act="view" data-v="${t[0]}">${t[1]}</button>`).join('');
+$('#chips').innerHTML=S.subs.map(s=>`<button class="ch${S.hide.includes(s.id)?' off':''}" style="--h:${s.hue}" data-act="flt" data-id="${s.id}"><i></i>${esc(s.name)}</button>`).join('');
+if(!S.items.length){$('#app').innerHTML='<div class="emp"><p>No assessments yet.</p><p>Upload a subject outline (PDF or text) for each subject. You will check and edit what was read before anything is added.</p></div>';return}
+const v=vis();$('#app').innerHTML=S.view=='month'?monthView(v):S.view=='list'?listView(v):termView(v);save()}
+const modal=h=>{$('#mb').innerHTML=h;$('#md').classList.add('on')},closeM=()=>{$('#md').classList.remove('on');render()};
+let rv={sub:'',items:[]},ed=null,queue=[],pend=null;
+const PROMPT='Extract the assessments from this school subject outline. Reply with ONLY JSON: {"subject":string,"items":[{"title":string,"type":"SAC" or "CP","unit":number|null,"aos":number|null,"term":1-4|null,"week":1-11|null}]}. SAC = graded school-assessed coursework or assessment task; CP = checkpoint or other non-graded task. aos is the Area of Study or Outcome number within the unit. Use null for anything not stated. Never guess dates.\n\nOUTLINE:\n';
+const KEY='ap_ai',getK=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
+const parseJ=t=>{const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw Error('No JSON found in that reply.');return JSON.parse(m[0])};
+async function ai(text){const k=getK();if(!k.key)throw Error('nokey');const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k.key},body:JSON.stringify({model:k.model||'gpt-4o-mini',messages:[{role:'user',content:PROMPT+text.slice(0,40000)}],response_format:{type:'json_object'}})});if(!r.ok)throw Error('OpenAI replied '+r.status+': '+(await r.text()).slice(0,200));return parseJ((await r.json()).choices[0].message.content)}
+let gp=null;
+function toRv(r,name,target){const n=(v,mx)=>{v=+v;return v>=1&&v<=mx?v:null};rv={sub:target||r.subject||name,items:(r.items||[]).map(x=>({title:String(x.title||''),type:x.type=='SAC'?'SAC':'CP',unit:n(x.unit,4),aos:n(x.aos,9),term:n(x.term,4),week:n(x.week,11)}))}}
+function showGpt(text,name,target){gp={text,name,target,prompt:PROMPT+text.slice(0,40000)};modal(`<h2>Read it with ChatGPT</h2><ol style="line-height:1.6;padding-left:20px"><li>Copy the prompt below.</li><li>Paste it into <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> on your own account and send it.</li><li>Copy ChatGPT’s whole reply and paste it into the lower box.</li></ol><p class="mt">This sends the text of your outline to OpenAI under your own account, so remove anything personal first.</p><textarea id="gpp" readonly rows="4">${esc(gp.prompt)}</textarea><div class="bar"><button class="pri" data-act="gcopy">Copy prompt</button><button data-act="keys">Use an API key instead</button></div><label>ChatGPT’s reply<textarea id="gpr" rows="5"></textarea></label><p class="warn" id="gerr"></p><div class="bar"><button data-act="cancel">Cancel</button><button data-act="manual">Add rows by hand</button><button class="pri" data-act="gread">Read the reply</button></div>`)}
+async function readFile(f){if(!/\.pdf$/i.test(f.name))return f.text();pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const p=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=p.numPages;i++){const c=await(await p.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}return t}
+async function process(text,name,target){modal('<h2>Reading…</h2><p>Extracting assessments. This can take a few seconds.</p>');let msg='',r={subject:name,items:[]};
+try{if(text.trim().length<40)throw Error('No readable text found (scanned PDF?). Paste the text or add rows by hand.');r=await ai(text)}catch(e){if(e&&e.message=='nokey')return showGpt(text,name,target);msg=(e&&e.message||'Could not read automatically')+' Add rows manually below.'}
+toRv(r,name,target);showRv(msg)}
+const opt=(a,v,b)=>a.map(x=>`<option value="${x}"${x==v?' selected':''}>${x===''?(b||'–'):x}</option>`).join('');
+function showRv(msg){modal(`<h2>Review before adding</h2><p class="mt">AI can misread dates. Check every row against your document. Using an existing subject name updates it and keeps your ticks and grades.</p>${msg?`<p class="warn">${esc(msg)}</p>`:''}<label>Subject <input list="sl" data-t="rvs" value="${esc(rv.sub)}"></label><datalist id="sl">${S.subs.map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist><div class="sc"><table><tr><th>Title</th><th>Type</th><th>Unit</th><th>AoS</th><th>Term</th><th>Wk</th><th></th></tr>${rv.items.map((r,i)=>`<tr><td><input data-t="rv" data-i="${i}" data-k="title" value="${esc(r.title)}"></td><td><select data-t="rv" data-i="${i}" data-k="type">${opt(['SAC','CP'],r.type)}</select></td><td><input type="number" min="1" max="4" data-t="rv" data-i="${i}" data-k="unit" value="${r.unit??''}"></td><td><input type="number" min="1" max="9" data-t="rv" data-i="${i}" data-k="aos" value="${r.aos??''}"></td><td><select data-t="rv" data-i="${i}" data-k="term">${opt(['',1,2,3,4],r.term,'TBC')}</select></td><td><input type="number" min="1" max="11" data-t="rv" data-i="${i}" data-k="week" value="${r.week??''}"></td><td><button data-act="delrow" data-i="${i}">✕</button></td></tr>`).join('')}</table></div><div class="bar"><button data-act="addrow">+ Row</button><button data-act="cancel">Cancel</button><button class="pri" data-act="confirm">Add to calendar</button></div>`)}
+function showEd(i){ed=i;modal(`<h2>Edit assessment</h2><label>Title <input style="width:100%" data-t="ed" data-k="title" value="${esc(i.title)}"></label><div class="bar"><select data-t="ed" data-k="type">${opt(['SAC','CP'],i.type)}</select>Unit <input style="width:60px" type="number" data-t="ed" data-k="unit" value="${i.unit??''}">AoS <input style="width:60px" type="number" data-t="ed" data-k="aos" value="${i.aos??''}">Term <select data-t="ed" data-k="term">${opt(['',1,2,3,4],i.term,'TBC')}</select>Wk <input style="width:60px" type="number" data-t="ed" data-k="week" value="${i.week??''}">Day <select data-t="ed" data-k="day"><option value="">–</option>${DAYS.map((d,n)=>`<option value="${n+1}"${i.day==n+1?' selected':''}>${d}</option>`).join('')}</select></div><div class="bar"><label><input type="checkbox" data-t="ed" data-k="done"${i.done?' checked':''}> Completed</label>${i.type=='SAC'?`<select data-t="ed" data-k="result"><option value="">Grade</option>${GR.map(g=>`<option${i.result==g?' selected':''}>${g}</option>`).join('')}</select>`:`<label><input type="checkbox" data-t="ed" data-k="met"${i.met?' checked':''}> Met outcome</label>`}</div><div class="bar"><button data-act="delitem">Delete</button><button class="pri" data-act="close">Done</button></div>`)}
+function unitSel(s){const c={};S.items.filter(i=>i.sub==s.id).forEach(i=>{const u=i.unit||'x';c[u]=(c[u]||0)+1});const ks=Object.keys(c);return ks.length?`<select data-unit="${s.id}"><option value="">Delete unit…</option>${ks.map(u=>`<option value="${u}">${u=='x'?'No unit set':'Unit '+u} (${c[u]})</option>`).join('')}</select>`:''}
+function showSubs(){modal(`<h2>Subjects &amp; colours</h2><p class="mt">Slide to pick any hue, or swap colours with another subject. Use the upload button on a subject to update it when new information arrives.</p>${S.subs.map(s=>`<div class="bar" style="--h:${s.hue}"><span class="ch"><i></i></span><input data-t="sn" data-id="${s.id}" value="${esc(s.name)}"><input type="range" min="0" max="360" data-t="sh" data-id="${s.id}" value="${s.hue}" style="background:linear-gradient(90deg,${[0,60,120,180,240,300,360].map(h=>`oklch(.7 .15 ${h})`)});width:140px;padding:0"><select data-swap="${s.id}"><option value="">Swap with…</option>${S.subs.filter(o=>o.id!=s.id).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>${unitSel(s)}<button data-act="upd" data-id="${s.id}">Update from file</button><button data-act="delsub" data-id="${s.id}">✕</button></div>`).join('')||'<p>No subjects yet.</p>'}<div class="bar"><button class="pri" data-act="close">Done</button></div>`)}
+const ask=(m,f)=>{pend=f;modal(`<h2>Are you sure?</h2><p>${esc(m)}</p><div class="bar"><button data-act="no">Cancel</button><button class="pri" data-act="yes">Yes</button></div>`)};
+const note=m=>modal(`<p>${esc(m)}</p><div class="bar"><button class="pri" data-act="close">OK</button></div>`);
+async function dl(name,data){try{const d=window.claude&&await claude.use('downloads');if(window.claude&&!d)throw 0;if(d){await d.save({filename:name,data})}else{const u=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)}closeM()}catch(e){if(e&&e.code=='declined')return;note('Saving files is not available in this view. Open the artifact in a browser tab on a computer and try again.')}}
+function celebrate(){if(!S.fun)return;const E=['👍','👏','🎉','🙌','🌟','💪','🥳'],R=a=>a[Math.random()*a.length|0],n=matchMedia('(prefers-reduced-motion:reduce)').matches?1:9;for(let k=0;k<n;k++){const e=document.createElement('div');e.className='cel';e.textContent=R(E);e.style.cssText=`--x:${k?10+Math.random()*80:46}%;--s:${k?24+Math.random()*20:64}px;--r:${Math.random()*60-30}deg;animation-delay:${k*.06}s`;document.body.append(e);setTimeout(()=>e.remove(),2400)}}
+function shareText(){return vis().map(i=>`${sub(i.sub).name} | ${i.term&&i.week?'T'+i.term+' W'+i.week+(i.day?' '+DAYS[i.day-1]:'')+' ('+fd(idate(i))+')':'Date TBC'} | ${i.type}${lab(i)?' '+lab(i):''} | ${i.title}${i.done?' | done'+(i.result?' '+i.result:(i.met?' (met outcome)':'')):''}`).join('\n')}
+function clean(){const id=x=>String(x).replace(/\W/g,'');S.subs=S.subs.map(s=>({id:id(s.id),name:String(s.name),hue:+s.hue||0}));S.items=S.items.map(i=>{const o={id:id(i.id),sub:id(i.sub),title:String(i.title),type:i.type=='SAC'?'SAC':'CP',done:!!i.done,result:i.type=='SAC'?String(i.result||''):'',met:i.type!='SAC'&&(!!i.met||i.result=='S')};NK.forEach(k=>o[k]=+i[k]||null);return o});S.hide=[];S.mo=null;S.fun=S.fun!==false;S.theme=['light','dark'].includes(S.theme)?S.theme:null;if(!['term','month','list'].includes(S.view))S.view='term';S.group=S.group=='subj'?'subj':'chrono';if(!Array.isArray(S.terms)||S.terms.length!=4||!S.terms.every(t=>/^\d{4}-\d\d-\d\d$/.test(t)))S.terms=[...PRESETS[2027]]}
+function ok2rgb(l,c,h){const a=c*Math.cos(h*Math.PI/180),b=c*Math.sin(h*Math.PI/180),p=(l+.3963377774*a+.2158037573*b)**3,q=(l-.1055613458*a-.0638541728*b)**3,u=(l-.0894841775*a-1.291485548*b)**3,f=x=>{x=Math.max(0,Math.min(1,x));return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))};return[f(4.0767416621*p-3.3077115913*q+.2309699292*u),f(-1.2684380046*p+2.6097574011*q-.3413193965*u),f(-.0041960863*p-.7034186147*q+1.707614701*u)]}
+function buildPdf(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw Error('The PDF library did not load. Check your internet connection and reload the page.');
+const doc=new J({orientation:'landscape',unit:'mm',format:'a4'}),v=vis(),X=[10,52,97,115,137,243],W=[40,43,16,20,104,44],M=10;let y=M;
+const head=()=>{doc.setFillColor(235,235,235);doc.rect(M,y,277,7,'F');doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(9);['When','Subject','Unit','Type','Assessment','Status'].forEach((t,k)=>doc.text(t,X[k]+1.5,y+4.8));y+=7};
+doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(0);doc.text('Assessment Planner',M,y+5);y+=8;
+doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text('Created '+new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})+'. Dark, bold-bordered boxes are SACs; light, dashed boxes are Checkpoints.',M,y+3);y+=8;
+let lx=M;S.subs.filter(s=>!S.hide.includes(s.id)).forEach(s=>{const[r,g,b]=ok2rgb(.45,.15,s.hue);doc.setFillColor(r,g,b);doc.rect(lx,y,4,4,'F');doc.setTextColor(0);doc.setFontSize(9);doc.text(s.name,lx+5.5,y+3.2);lx+=doc.getTextWidth(s.name)+12});y+=9;
+head();
+v.forEach(i=>{doc.setFont('helvetica','normal');doc.setFontSize(9);const lines=doc.splitTextToSize(i.title||'',W[4]-3),h=Math.max(8,lines.length*4.2+3.6);if(y+h>200){doc.addPage();y=M;head()}
+const sb=sub(i.sub),sac=i.type=='SAC',[r,g,b]=sac?ok2rgb(.45,.15,sb.hue):ok2rgb(.92,.06,sb.hue),[br,bg,bb]=sac?ok2rgb(.23,.15,sb.hue):ok2rgb(.55,.1,sb.hue);
+doc.setDrawColor(200);doc.setLineWidth(.15);doc.line(M,y+h,M+277,y+h);
+doc.setFillColor(r,g,b);doc.rect(X[1],y+.6,W[1]-1,h-1.2,'F');
+doc.setDrawColor(br,bg,bb);doc.setLineWidth(sac?.9:.35);if(!sac)doc.setLineDashPattern([1.2,.9],0);doc.rect(X[1],y+.6,W[1]-1,h-1.2,'S');doc.setLineDashPattern([],0);
+doc.setFontSize(8.5);doc.setFont('helvetica',sac?'bold':'normal');doc.setTextColor(sac?255:20);doc.text(doc.splitTextToSize(sb.name,W[1]-4),X[1]+2,y+4.4);
+doc.setFontSize(9);doc.setTextColor(0);doc.setFont('helvetica','normal');
+doc.text(i.term&&i.week?'T'+i.term+' W'+i.week+' - '+(i.day?DAYS[i.day-1]+' ':'')+fd(idate(i)):'Date TBC',X[0]+1.5,y+4.4);
+doc.text(lab(i)||'-',X[2]+1.5,y+4.4);doc.setFont('helvetica',sac?'bold':'normal');doc.text(sac?'SAC':'Checkpoint',X[3]+1.5,y+4.4);doc.setFont('helvetica','normal');
+doc.text(lines,X[4]+1.5,y+4.4);doc.text(i.done?'Done'+((sac&&i.result)?' - '+i.result:(i.met?' - Met outcome':'')):'',X[5]+1.5,y+4.4);y+=h});
+if(!v.length)doc.text('Nothing to show.',M,y+6);return doc}
+const mailTo=to=>{location.href='mailto:'+to+'?subject='+encodeURIComponent('My assessment schedule')+'&body='+encodeURIComponent('My assessment schedule is attached as assessment-schedule.pdf.')};
+const ACT={
+upload(){$('#fi').dataset.t='';$('#fi').click()},
+upd(a){$('#fi').dataset.t=sub(a.dataset.id).name;$('#fi').click()},
+paste(){modal('<h2>Paste outline text</h2><label>Subject name <input id="pn" style="width:100%"></label><textarea id="pt" rows="10" style="width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px"></textarea><div class="bar"><button data-act="cancel">Cancel</button><button class="pri" data-act="runpaste">Read it</button></div>')},
+runpaste(){process($('#pt').value,$('#pn').value,$('#pn').value)},
+subs:showSubs,
+terms(){modal(`<h2>Term start dates</h2><p class="mt">Enter the Monday of week 1 for each term. Defaults are the 2027 Victorian government school dates (Term 1 starts Wednesday 27 January, so week 1 begins the Monday before). Check your own school’s calendar, as schools can differ.</p><div class="bar">${[2026,2027,2028].map(y=>`<button data-act="preset" data-y="${y}">Vic gov ${y}</button>`).join('')}</div>${S.terms.map((t,i)=>`<label>Term ${i+1} <input type="date" data-t="ts" data-i="${i}" value="${t}"></label>`).join('')}<div class="bar"><button class="pri" data-act="close">Done</button></div>`)},
+theme(){const d=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');S.theme=d=='dark'?'light':'dark';render()},
+print(){modal('<h2>Print</h2><p class="mt">Browsers often block printing from inside an embedded page. If the first button does nothing, use the second: it saves a printable file that opens in its own tab and prints automatically.</p><div class="bar"><button data-act="print1">Print this page</button><button class="pri" data-act="print2">Download printable file</button><button data-act="close">Cancel</button></div>')},
+print1(){closeM();setTimeout(()=>{try{window.print()}catch(e){}},200)},
+async print2(){const css=document.querySelector('style').textContent,lg=S.subs.filter(s=>!S.hide.includes(s.id)).map(s=>`<span class="ch" style="--h:${s.hue};margin-right:8px"><i></i>${esc(s.name)}</span>`).join('');await dl('assessment-planner-print.html','<!DOCTYPE html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8"><title>Assessment Planner</title><style>'+css+'.bar button,.bar select{display:none}body{padding:10px}</style></head><body><h1>Assessment Planner</h1><div>'+lg+'</div>'+$('#app').innerHTML+'<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>')},
+save(){dl('assessment-planner-backup.json',JSON.stringify(S))},
+load(){$('#lf').click()},
+share(){modal(`<h2>Share by email</h2><p class="mt">Makes a PDF of what is currently showing. Phones and some computers can attach it to an email in one step, but then you pick the recipient in your mail app. On other browsers the PDF is saved and an email opens to the address below, and you attach the PDF yourself, because a web page cannot attach files on its own.</p><label>Send to <input type="email" id="se" style="width:100%" placeholder="name@example.com"></label><p class="warn" id="serr"></p><div class="bar"><button data-act="close">Cancel</button><button data-act="dlpdf">Download PDF</button><button data-act="sendmail">Text-only email</button><button class="pri" data-act="sharepdf">Email PDF</button></div>`)},
+dlpdf(){try{dl('assessment-schedule.pdf',buildPdf().output('blob'))}catch(e){$('#serr').textContent=e.message||'Could not make the PDF.'}},
+async sharepdf(){try{const blob=buildPdf().output('blob'),f=new File([blob],'assessment-schedule.pdf',{type:'application/pdf'}),to=($('#se').value||'').trim();
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'My assessment schedule'});return}catch(e){if(e&&e.name=='AbortError')return}}
+await dl('assessment-schedule.pdf',blob);const ok=/^\S+@\S+$/.test(to);if(ok)mailTo(to);note(ok?'The PDF was saved. Attach assessment-schedule.pdf to the email that just opened.':'The PDF was saved. Attach assessment-schedule.pdf to an email.')}catch(e){const m=$('#serr');if(m)m.textContent=e.message||'Could not make the PDF.'}},
+copytxt(){navigator.clipboard.writeText(shareText()).then(()=>note('Copied.'),()=>note('Copying was blocked here. Use Open email instead.'))},
+sendmail(){const to=($('#se').value||'').trim();if(!/^\S+@\S+$/.test(to))return note('Enter a valid email address first.');let b='';for(const l of shareText().split('\n')){if(encodeURIComponent(b+l+'\n').length>1700){b+='…and more. Use Save to send the full file.';break}b+=l+'\n'}
+const a=document.createElement('a');a.href='mailto:'+to+'?subject='+encodeURIComponent('My assessment schedule')+'&body='+encodeURIComponent(b);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()},
+preset(a){S.terms=[...PRESETS[a.dataset.y]];ACT.terms();render()},
+gcopy(a){const t=$('#gpp');t.select();(navigator.clipboard?navigator.clipboard.writeText(gp.prompt):Promise.reject()).then(()=>a.textContent='Copied \u2713',()=>{try{document.execCommand('copy');a.textContent='Copied \u2713'}catch(e){a.textContent='Select the text and copy it yourself'}})},
+gread(){try{toRv(parseJ($('#gpr').value),gp.name,gp.target);showRv('AI replies can contain mistakes. Check every row against your document.')}catch(e){$('#gerr').textContent=(e&&e.message)||'Could not read that reply.'}},
+manual(){toRv({items:[]},gp.name,gp.target);showRv('')},
+keys(){const k=getK();modal(`<h2>OpenAI API key (optional)</h2><p class="mt">Lets the page read outlines without copy and paste. A ChatGPT subscription does not include API access: you need a key from platform.openai.com, billed separately by OpenAI. The key is stored only in this browser, so do not use this on a shared computer.</p><label>API key <input type="password" id="kk" style="width:100%" autocomplete="off" value="${esc(k.key||'')}"></label><label>Model <input id="km" style="width:100%" value="${esc(k.model||'gpt-4o-mini')}"></label><p class="mt">Model names change over time. If you see a model-not-found error, enter a current one.</p><div class="bar"><button data-act="close">Cancel</button><button data-act="clearkey">Remove key</button><button class="pri" data-act="savekey">Save</button></div>`)},
+savekey(){try{localStorage.setItem(KEY,JSON.stringify({key:$('#kk').value.trim(),model:$('#km').value.trim()}))}catch(e){}note('Saved. Upload an outline to use it.')},
+clearkey(){try{localStorage.removeItem(KEY)}catch(e){}note('Key removed.')},
+fun(){S.fun=!S.fun;render();if(S.fun)celebrate()},
+yes(){const f=pend;pend=null;f&&f()},no(){pend=null;closeM()},
+view(a){S.view=a.dataset.v;render()},flt(a){const h=S.hide,i=h.indexOf(a.dataset.id);i<0?h.push(a.dataset.id):h.splice(i,1);render()},
+mo(a){const d=new Date(S.mo.y,S.mo.m+ +a.dataset.d,1);S.mo={y:d.getFullYear(),m:d.getMonth()};render()},
+edit(a){showEd(S.items.find(i=>i.id==a.dataset.id))},
+tick(a){const i=S.items.find(i=>i.id==a.dataset.id);i.done=a.checked;if(!i.done){i.result='';i.met=false}render()},
+met(a){const i=S.items.find(i=>i.id==a.dataset.id);i.met=a.checked;if(i.met)celebrate();render()},
+close:closeM,cancel(){closeM();next()},delitem(){S.items=S.items.filter(i=>i!=ed);closeM()},
+addrow(){rv.items.push({title:'',type:'CP',unit:null,aos:null,term:null,week:null});showRv()},
+delrow(a){rv.items.splice(+a.dataset.i,1);showRv()},
+delsub(a){const id=a.dataset.id;ask('Delete this subject and all its assessments?',()=>{S.subs=S.subs.filter(s=>s.id!=id);S.items=S.items.filter(i=>i.sub!=id);showSubs()})},
+confirm(){const nm=rv.sub.trim()||'Subject';let sb=S.subs.find(s=>s.name.toLowerCase()==nm.toLowerCase());if(!sb){sb={id:uid(),name:nm,hue:nextHue()};S.subs.push(sb)}
+const old=S.items.filter(i=>i.sub==sb.id);S.items=S.items.filter(i=>i.sub!=sb.id);
+rv.items.filter(r=>r.title.trim()).forEach(r=>{const o=old.find(x=>x.title.trim().toLowerCase()==r.title.trim().toLowerCase());S.items.push({...r,id:uid(),sub:sb.id,done:o?.done||false,result:o?.result||'',day:o?.day||null,met:o?.met||false})});closeM();next()}};
+function next(){if(queue.length){const q=queue.shift();process(q.t,q.n,q.s)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act])ACT[a.dataset.act](a,e)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+if(d.t=='rvs')rv.sub=t.value;
+else if(d.t=='rv'||d.t=='ed'){const o=d.t=='rv'?rv.items[d.i]:ed;o[d.k]=NK.includes(d.k)?(t.value===''?null:+t.value):t.type=='checkbox'?t.checked:t.value;
+if(d.t=='ed'){if(d.k=='type'){o.result='';o.met=false;showEd(o)}if(d.k=='done'&&!o.done){o.result='';o.met=false}if(d.k=='met'&&o.met){o.done=true;showEd(o);celebrate()}}}
+else if(d.t=='sn')sub(d.id).name=t.value;else if(d.t=='sh'){sub(d.id).hue=+t.value;t.closest('.bar').style.setProperty('--h',t.value)}
+else if(d.t=='ts')S.terms[d.i]=t.value;save()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.res){S.items.find(i=>i.id==d.res).result=t.value;render()}
+else if(d.hasOwnProperty('grp')){S.group=t.value;render()}
+else if(d.swap&&t.value){const a=sub(d.swap),b=sub(t.value);[a.hue,b.hue]=[b.hue,a.hue];showSubs()}
+else if(d.unit&&t.value){const u=t.value,sid=d.unit;ask('Delete every assessment in '+(u=='x'?'the no-unit group':'Unit '+u)+' for '+sub(sid).name+'?',()=>{S.items=S.items.filter(i=>!(i.sub==sid&&(u=='x'?!i.unit:i.unit==u)));showSubs()});}});
+$('#lf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.subs)||!Array.isArray(j.items))throw 0;ask('Replace everything in the planner with this saved file?',()=>{S={...S,...j};clean();closeM()})}catch(x){note('That file is not a saved planner.')}});
+$('#fi').addEventListener('change',async e=>{const fs=[...e.target.files],tg=e.target.dataset.t;e.target.value='';
+modal('<h2>Reading file…</h2>');queue=[];
+for(const f of fs){let t='';try{t=await Promise.race([readFile(f),new Promise((_,j)=>setTimeout(j,30000))])}catch(x){}queue.push({t,n:f.name.replace(/\.\w+$/,''),s:tg})}next()});
+render();
+</script></body></html>
